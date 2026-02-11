@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成绩管理系统</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="../Datajs/api.js"></script>
+    <script src="../Datajs/index.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- 顶部导航栏 -->
+        <header class="navbar">
+            <div class="navbar-container">
+                <div class="navbar-logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>成绩管理系统</span>
+                </div>
+                <nav class="navbar-nav">
+                    <a href="../MainMenu.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>返回主菜单</span>
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 功能选择侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>功能菜单</h3>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item active" data-view="student-query">
+                    <i class="fas fa-users"></i>
+                    <span>学生成绩查询</span>
+                </li>
+                <li class="menu-item" data-view="class-query">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <span>班级成绩查询</span>
+                </li>
+                <li class="menu-item" data-view="course-query">
+                    <i class="fas fa-book"></i>
+                    <span>课程成绩查询</span>
+                </li>
+            </ul>
+        </aside>
+
+            <!-- 内容展示区域 -->
+            <div class="content-wrapper">
+
+
+                <!-- 学生成绩查询视图 -->
+                <div class="view-container" id="student-query-view">
+                    <div class="view-header">
+                        <h2>学生成绩查询</h2>
+                        <div class="search-bar">
+                            <input type="text" id="student-search" placeholder="请输入学生学号或姓名（留空显示所有学生）">
+                            <button id="search-student-btn" class="search-btn">
+                                <i class="fas fa-search"></i>
+                                查询
+                            </button>
+                        </div>
+                    </div>
+                    <div class="filter-section">
+                        <div class="sort-controls">
+                            <label>排序方式：</label>
+                            <select id="student-sort">
+                                <option value="id-asc">学号升序</option>
+                                <option value="id-desc">学号降序</option>
+                                <option value="score-asc">综合成绩升序</option>
+                                <option value="score-desc">综合成绩降序</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- 学生列表视图 -->
+                    <div id="student-list-view">
+                        <div class="table-container">
+                            <div class="table-wrapper">
+                                <table id="student-list-table" class="score-table">
+                                    <thead>
+                                        <tr>
+                                            <th>学号</th>
+                                            <th>姓名</th>
+                                            <th>班级</th>
+                                            <th>综合成绩</th>
+                                            <th>课程数量</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- 成绩数据将通过JavaScript动态添加 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 学生详情视图 -->
+                    <div id="student-detail-view" style="display: none;">
+                        <div class="student-info-card">
+                            <div class="info-header">
+                                <h3>学生信息</h3>
+                            </div>
+                            <div class="info-content">
+                                <p><strong>学号：</strong><span id="student-id">--</span></p>
+                                <p><strong>姓名：</strong><span id="student-name">--</span></p>
+                                <p><strong>班级：</strong><span id="student-class">--</span></p>
+                                <p><strong>平均成绩：</strong><span id="student-avg-score">--</span></p>
+                                <p><strong>课程数量：</strong><span id="student-course-count">--</span></p>
+                            </div>
+                            <button id="back-to-list-btn" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> 返回列表
+                            </button>
+                        </div>
+                        <div class="score-table-container">
+                            <div class="table-header">
+                                <h3>成绩详情</h3>
+                            </div>
+                            <div class="table-wrapper">
+                                <table id="student-score-table" class="score-table">
+                                    <thead>
+                                        <tr>
+                                        <th>课程名称</th>
+                                        <th>教学班</th>
+                                        <th>平时成绩</th>
+                                        <th>期中成绩</th>
+                                        <th>期末成绩</th>
+                                        <th>综合成绩</th>
+                                        <th>操作</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- 成绩数据将通过JavaScript动态添加 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 班级成绩查询视图 -->
+                <div class="view-container" id="class-query-view" style="display: none;">
+                    <!-- 班级列表视图 -->
+                    <div id="class-list-view">
+                        <div class="view-header">
+                            <h2>班级成绩查询</h2>
+                            <div class="search-bar">
+                                <input type="text" id="class-search" placeholder="搜索班级名称、编号或课程名称（留空显示所有班级）">
+                                <button id="search-class-btn" class="search-btn">
+                                    <i class="fas fa-search"></i>
+                                    查询
+                                </button>
+                            </div>
+                        </div>
+                        <div class="filter-section">
+                            <div class="sort-controls">
+                                <label>排序方式：</label>
+                                <select id="class-list-sort">
+                                    <option value="id-asc">按班级编号升序</option>
+                                    <option value="id-desc">按班级编号降序</option>
+                                    <option value="course-asc">按课程名称升序</option>
+                                    <option value="course-desc">按课程名称降序</option>
+                                    <option value="teacher-asc">按教师姓名升序</option>
+                                    <option value="teacher-desc">按教师姓名降序</option>
+                                </select>
+                            </div>
+                            <div class="class-count">
+                                共 <span id="total-class-count">0</span> 个教学班
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <div class="table-wrapper">
+                                <table id="class-list-table" class="score-table">
+                                    <thead>
+                                        <tr>
+                                            <th>班级编号</th>
+                                            <th>班级名称</th>
+                                            <th>课程代码</th>
+                                            <th>课程名称</th>
+                                            <th>授课教师</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- 班级数据将通过JavaScript动态添加 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 班级详情视图 -->
+                    <div id="class-detail-view" style="display: none;">
+                        <div class="view-header">
+                            <h2>班级成绩详情</h2>
+                            <div class="search-bar" style="display: none;">
+                                <input type="text" id="class-detail-search" placeholder="搜索学生">
+                                <button id="search-class-student-btn" class="search-btn">
+                                    <i class="fas fa-search"></i>
+                                    查询
+                                </button>
+                            </div>
+                        </div>
+                        <div class="class-info-card">
+                            <div class="info-header">
+                                <h3>教学班信息</h3>
+                            </div>
+                            <div class="info-content">
+                                <p><strong>教学班编号：</strong><span id="class-id">--</span></p>
+                                <p><strong>课程名称：</strong><span id="class-course">--</span></p>
+                                <p><strong>教师姓名：</strong><span id="class-teacher">--</span></p>
+                                <p><strong>学生人数：</strong><span id="class-student-count">--</span></p>
+                            </div>
+                            <button id="back-to-class-list-btn" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> 返回班级列表
+                            </button>
+                        </div>
+                        <div class="filter-section">
+                            <div class="sort-controls">
+                                <label>排序方式：</label>
+                                <select id="class-detail-sort">
+                                    <option value="id-asc">学号升序</option>
+                                    <option value="id-desc">学号降序</option>
+                                    <option value="score-asc">综合成绩升序</option>
+                                    <option value="score-desc">综合成绩降序</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <div class="table-wrapper">
+                                <table id="class-score-table" class="score-table">
+                                    <thead>
+                                        <tr>
+                                        <th>学号</th>
+                                        <th>姓名</th>
+                                        <th>平时成绩</th>
+                                        <th>期中成绩</th>
+                                        <th>期末成绩</th>
+                                        <th>综合成绩</th>
+                                        <th>操作</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- 成绩数据将通过JavaScript动态添加 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 课程成绩查询视图 -->
+                <div class="view-container" id="course-query-view" style="display: none;">
+                    <!-- 课程列表视图 -->
+                    <div id="course-list-view">
+                        <div class="view-header">
+                            <h2>课程成绩查询</h2>
+                            <div class="search-bar">
+                                <input type="text" id="course-search" placeholder="请输入课程名称或代码（留空显示所有课程）">
+                                <button id="search-course-btn" class="search-btn">
+                                    <i class="fas fa-search"></i>
+                                    查询
+                                </button>
+                            </div>
+                            <div class="sort-controls">
+                                <label>排序方式：</label>
+                                <select id="course-list-sort">
+                                    <option value="id-asc">课程代码升序</option>
+                                    <option value="id-desc">课程代码降序</option>
+                                    <option value="name-asc">课程名称升序</option>
+                                    <option value="name-desc">课程名称降序</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="summary-section">
+                            <p>共 <span id="total-course-count">0</span> 门课程</p>
+                        </div>
+                        <div class="table-container">
+                            <div class="table-wrapper">
+                                <table id="course-list-table" class="score-table">
+                                    <thead>
+                                        <tr>
+                                            <th>课程代码</th>
+                                            <th>课程名称</th>
+                                            <th>学分</th>
+                                            <th>授课教师数量</th>
+                                            <th>参与学生数量</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- 课程数据将通过JavaScript动态添加 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 课程详情视图 -->
+                    <div id="course-detail-view" style="display: none;">
+                        <div class="view-header">
+                            <h2>课程成绩详情</h2>
+                            <div class="sort-controls">
+                                <label>排序方式：</label>
+                                <select id="course-detail-sort">
+                                    <option value="id-asc">学号升序</option>
+                                    <option value="id-desc">学号降序</option>
+                                    <option value="score-asc">综合成绩升序</option>
+                                    <option value="score-desc">综合成绩降序</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="course-info-card">
+                            <div class="info-header">
+                                <h3>课程信息</h3>
+                            </div>
+                            <div class="info-content">
+                                <p><strong>课程名称：</strong><span id="course-name">--</span></p>
+                                <p><strong>课程代码：</strong><span id="course-code">--</span></p>
+                                <p><strong>总学分：</strong><span id="course-credit">--</span></p>
+                                <p><strong>参与学生数：</strong><span id="course-student-count">--</span></p>
+                            </div>
+                            <button id="back-to-course-list-btn" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> 返回课程列表
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <div class="table-wrapper">
+                                <table id="course-score-table" class="score-table">
+                                    <thead>
+                                        <tr>
+                                        <th>学号</th>
+                                        <th>姓名</th>
+                                        <th>班级</th>
+                                        <th>教学班</th>
+                                        <th>平时成绩</th>
+                                        <th>期中成绩</th>
+                                        <th>期末成绩</th>
+                                        <th>综合成绩</th>
+                                        <th>操作</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- 成绩数据将通过JavaScript动态添加 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 成绩编辑模态框 -->
+        <div id="score-edit-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>编辑成绩</h3>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="edit-score-id">
+                    <div class="form-group">
+                        学生姓名：
+                        <span id="edit-student-name" class="readonly-field"></span>
+                    </div>
+                    <div class="form-group">
+                        课程名称：
+                        <span id="edit-course-name" class="readonly-field"></span>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-usual-score">平时成绩（<span id="usual-weight">20</span>%）：</label>
+                            <input type="number" id="edit-usual-score" min="0" max="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-midterm-score">期中成绩（<span id="midterm-weight">30</span>%）：</label>
+                            <input type="number" id="edit-midterm-score" min="0" max="100" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-final-score">期末成绩（<span id="final-weight">50</span>%）：</label>
+                            <input type="number" id="edit-final-score" min="0" max="100" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>综合成绩：</label>
+                        <span id="edit-total-score" class="readonly-field highlight"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="save-score-btn" class="btn btn-primary">保存</button>
+                    <button id="cancel-edit-btn" class="btn btn-secondary">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 监听成绩更新事件，当成绩发生变化时刷新当前视图
+        window.addEventListener('DOMContentLoaded', function() {
+            if (window.Datajs) {
+                window.Datajs.addEventListener('scoreUpdated', function() {
+                    // 调用刷新当前视图的函数
+                    if (typeof refreshCurrentView === 'function') {
+                        refreshCurrentView();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
